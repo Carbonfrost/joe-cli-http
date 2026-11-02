@@ -46,10 +46,55 @@ var _ = Describe("Client", func() {
 	})
 
 	Describe("New", func() {
+
 		It("sets up the default user agent string", func() {
 			s := httpclient.New()
 			expected := "Go-http-client/1.1 (joe-cli-http/(devel), +https://github.com/Carbonfrost/joe-cli-http)"
 			Expect(newRequest(s).Header).To(HaveKeyWithValue("User-Agent", []string{expected}))
+		})
+
+		var findAllKeys = func(app *cli.App) map[httpclient.ID]bool {
+			allKeys := map[httpclient.ID]bool{}
+			cmd, _ := app.Command("")
+			for _, f := range cmd.Flags {
+				if id, ok := httpclient.LookupID(f); ok {
+					allKeys[id] = true
+				}
+			}
+			for _, f := range cmd.Args {
+				if id, ok := httpclient.LookupID(f); ok {
+					allKeys[id] = true
+				}
+			}
+			return allKeys
+		}
+
+		It("contains all flags by ID", func() {
+			app := &cli.App{
+				Uses: httpclient.New(),
+			}
+
+			_, _ = app.Initialize(context.Background())
+			allKeys := findAllKeys(app)
+
+			for id := range httpclient.IDWriteOut {
+				if id == 0 {
+					continue
+				}
+				Expect(allKeys).To(HaveKey(id), "Expected to have %s", id.String())
+			}
+		})
+
+		It("can remove flag by ID", func() {
+			app := &cli.App{
+				Uses: cli.Pipeline(
+					httpclient.New(),
+					cli.Hook(cli.InitialTiming, cli.IfMatch(httpclient.IDHeader, cli.RemoveFlag("header"))),
+				),
+			}
+
+			_, _ = app.Initialize(context.Background())
+			Expect(findAllKeys(app)).NotTo(HaveKey(httpclient.IDHeader))
 		})
 	})
 

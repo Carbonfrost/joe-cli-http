@@ -214,7 +214,7 @@ func FlagsAndArgs() Action {
 			idFlag(IDPartialExpand, SetPartialExpand()),
 		}...),
 
-		cli.AddArg(nil, cli.Pipeline(SetTemplate(), IDAnnotation(IDTemplate))),
+		cli.AddArg(nil, cli.Pipeline(SetTemplate(), idAnnotation(IDTemplate))),
 	)
 }
 

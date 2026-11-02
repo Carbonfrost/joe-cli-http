@@ -5,6 +5,7 @@
 package pattern
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/Carbonfrost/joe-cli"
@@ -30,7 +31,17 @@ func LookupID[T any](target any) (T, bool) {
 	if !ok {
 		return zero, false
 	}
-	return id.(T), ok
+	safe, ok := id.(T)
+	return safe, ok
+}
+
+// MatchesID determines if the ID matches the context
+func MatchesID[T comparable](ctx context.Context, id T) bool {
+	if c, ok := cli.TryFromContext(ctx); ok {
+		actual, ok := LookupID[T](c)
+		return ok && id == actual
+	}
+	return false
 }
 
 func lookupData(target any, key string) (any, bool) {

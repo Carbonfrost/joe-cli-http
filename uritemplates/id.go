@@ -5,6 +5,7 @@
 package uritemplates
 
 import (
+	"context"
 	"encoding"
 
 	"github.com/Carbonfrost/joe-cli"
@@ -25,7 +26,7 @@ const (
 	IDURITemplateVars
 )
 
-func IDAnnotation(id ID) Action {
+func idAnnotation(id ID) Action {
 	return pattern.IDAnnotation(id)
 }
 
@@ -33,6 +34,11 @@ func IDAnnotation(id ID) Action {
 // present.
 func LookupID(target any) (ID, bool) {
 	return pattern.LookupID[ID](target)
+}
+
+// Matches determines if the context matches the ID
+func (i ID) Matches(ctx context.Context) bool {
+	return pattern.MatchesID(ctx, i)
 }
 
 // MarshalText provides the implementation of [encoding.TextMarshaler]
@@ -52,4 +58,5 @@ func idFlag(id ID, uses Action) *cli.Flag {
 var (
 	_ encoding.TextMarshaler   = ID(0)
 	_ encoding.TextUnmarshaler = new(ID(0))
+	_ cli.ContextFilter        = ID(0)
 )

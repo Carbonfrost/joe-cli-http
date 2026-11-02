@@ -74,7 +74,7 @@ func FlagsAndArgs() Action {
 		}...),
 
 		cli.AddArg(&cli.Arg{
-			Uses: cli.Pipeline(SetURLValue(), IDAnnotation(IDURLValue)),
+			Uses: cli.Pipeline(SetURLValue(), idAnnotation(IDURLValue)),
 		}),
 	)
 }

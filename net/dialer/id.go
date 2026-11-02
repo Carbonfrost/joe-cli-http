@@ -5,6 +5,9 @@
 package dialer
 
 import (
+	"context"
+	"encoding"
+
 	cli "github.com/Carbonfrost/joe-cli"
 	"github.com/Carbonfrost/joe-cli-http/internal/pattern"
 )
@@ -25,11 +28,7 @@ const (
 	IDDisableDialFallback
 )
 
-// IDAnnotation provides an action which annotates the identity of a flag or
-// arg registered by FlagsAndArgs.  It is applied directly to the flag or arg
-// at its point of registration, rather than from within the Uses pipeline or
-// binding delegate of the corresponding SetX function.
-func IDAnnotation(id ID) Action {
+func idAnnotation(id ID) Action {
 	return pattern.IDAnnotation(id)
 }
 
@@ -61,8 +60,24 @@ func idFlag(id ID, uses Action) *cli.Flag {
 	return pattern.IdFlag(id, uses)
 }
 
+// Matches determines if the context matches the ID
+func (i ID) Matches(ctx context.Context) bool {
+	return pattern.MatchesID(ctx, i)
+}
+
+// MarshalText provides the implementation of [encoding.TextMarshaler]
+func (i ID) MarshalText() ([]byte, error) {
+	return []byte(i.String()), nil
+}
+
 // UnmarshalText parses the string representation of the Id, as produced by
 // String, back into an Id.
 func (i *ID) UnmarshalText(text []byte) error {
 	return pattern.Unmarshal(i, text, _ID_name, _ID_index[:])
 }
+
+var (
+	_ encoding.TextMarshaler   = ID(0)
+	_ encoding.TextUnmarshaler = new(ID(0))
+	_ cli.ContextFilter        = ID(0)
+)
