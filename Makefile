@@ -46,7 +46,7 @@ install: -install-wig -install-rug -install-weave -install-mop
 test: -integration-tests
 
 -integration-tests:
-	$(Q) brat test/*.brat
+	$(Q) bats test
 
 coverage:
 	$(Q) go test -coverprofile=coverage.txt -covermode=atomic ./...
