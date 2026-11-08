@@ -117,8 +117,20 @@ var _ = Describe("Set actions", func() {
 		}
 		app.Initialize(context.Background())
 
-		f, _ := app.Flag("interface")
+		f, _ := app.Flag("method")
 		Expect(f.Data).To(HaveKeyWithValue("Source", "github.com/Carbonfrost/joe-cli-http/httpclient"))
+	})
+
+	It("registers dialer flags with the dialer Source annotation", func() {
+		app := &cli.App{
+			Uses: httpclient.New(),
+		}
+		app.Initialize(context.Background())
+
+		for _, name := range []string{"interface", "bind-address", "dial-timeout"} {
+			f, _ := app.Flag(name)
+			Expect(f.Data).To(HaveKeyWithValue("Source", "github.com/Carbonfrost/joe-cli-http/net/dialer"), name)
+		}
 	})
 
 	DescribeTable("examples", func(act cli.Action, command string, transform any, expected Fields) {

@@ -13,9 +13,11 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/Carbonfrost/joe-cli"
 	"github.com/Carbonfrost/joe-cli-http/httpclient"
+	"github.com/Carbonfrost/joe-cli-http/net/dialer"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -237,6 +239,44 @@ var _ = Describe("Client", func() {
 			Expect(first).To(BeIdenticalTo(second))
 			Expect(calls).To(Equal(1))
 		})
+	})
+})
+
+var _ = Describe("Dialer", func() {
+
+	It("is obtained from the context by default", func() {
+		client := httpclient.New()
+		var actual *dialer.Dialer
+		app := &cli.App{
+			Uses: client,
+			Action: func(ctx context.Context) error {
+				var err error
+				actual, err = client.NewDialer(ctx)
+				return err
+			},
+		}
+		Expect(app.RunContext(context.Background(), "_", "--dial-timeout", "3s")).To(Succeed())
+		Expect(actual).NotTo(BeNil())
+		Expect(actual.Timeout).To(Equal(3 * time.Second))
+	})
+
+	It("uses the dialer from WithDialer on the transport", func() {
+		d := dialer.New()
+		client := httpclient.New(httpclient.WithDialer(d))
+
+		actual, err := client.NewDialer(context.Background())
+		Expect(err).NotTo(HaveOccurred())
+		Expect(actual).To(BeIdenticalTo(d))
+
+		t, err := client.NewTransport(context.Background())
+		Expect(err).NotTo(HaveOccurred())
+		Expect(t).NotTo(BeNil())
+	})
+
+	It("is nil when there is no dialer in the context", func() {
+		d, err := httpclient.New().NewDialer(context.Background())
+		Expect(err).NotTo(HaveOccurred())
+		Expect(d).To(BeNil())
 	})
 })
 

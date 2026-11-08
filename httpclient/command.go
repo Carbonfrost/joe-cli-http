@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"net"
 	"reflect"
-	"time"
 
 	"github.com/Carbonfrost/joe-cli"
 	"github.com/Carbonfrost/joe-cli-http/uritemplates"
@@ -22,7 +21,6 @@ const (
 	expectedOneArg = "expected 0 or 1 arg"
 
 	dnsOptions      = "DNS options"
-	networkOptions  = "Network interface options"
 	requestOptions  = "Request options"
 	responseOptions = "Response options"
 	traceOptions    = "Tracing and debugging options"
@@ -74,7 +72,6 @@ func FlagsAndArgs() Action {
 			idFlag(IDJSONContent, SetJSONContent()),
 			idFlag(IDFollowRedirects, SetFollowRedirects()),
 			idFlag(IDUserAgent, SetUserAgent()),
-			idFlag(IDDialTimeout, SetDialTimeout()),
 			idFlag(IDIncludeResponseHeaders, SetIncludeResponseHeaders()),
 			idFlag(IDOutputFile, SetOutputFile()),
 			idFlag(IDNoOutput, SetNoOutput()),
@@ -86,14 +83,6 @@ func FlagsAndArgs() Action {
 			idFlag(IDDNSInterface, SetDNSInterface()),
 			idFlag(IDPreferGo, SetPreferGo()),
 			idFlag(IDStrictErrorsDNS, SetStrictErrorsDNS()),
-
-			idFlag(IDDialKeepAlive, SetDialKeepAlive()),
-			idFlag(IDDisableDialKeepAlive, SetDisableDialKeepAlive()),
-
-			// Network interface options
-			idFlag(IDBindAddress, SetBindAddress()),
-			idFlag(IDInterface, SetInterface()),
-			idFlag(IDListInterfaces, ListInterfaces()),
 
 			idFlag(IDVerbose, SetVerbose()),
 			idFlag(IDTraceLevel, SetTraceLevel()),
@@ -250,18 +239,6 @@ func SetUserAgent(s ...string) Action {
 	)
 }
 
-func SetDialTimeout(s ...time.Duration) Action {
-	return cli.Pipeline(
-		&cli.Prototype{
-			Name:     "dial-timeout",
-			HelpText: "maximum amount of time a dial will wait for a connect to complete",
-			Category: requestOptions,
-		},
-		bind.Action(WithDialTimeout, bind.Exact(s...)),
-		tagged,
-	)
-}
-
 func SetIncludeResponseHeaders(s ...bool) Action {
 	return cli.Pipeline(
 		&cli.Prototype{
@@ -403,31 +380,6 @@ func SetPreferGo() Action {
 	)
 }
 
-func SetDialKeepAlive(v ...time.Duration) Action {
-	return cli.Pipeline(
-		&cli.Prototype{
-			Name:     "dial-keep-alive",
-			HelpText: "Specifies the interval between keep-alive probes for an active network connection.",
-			Category: dnsOptions,
-		},
-		bind.Action(WithDialKeepAlive, bind.Exact(v...)),
-		tagged,
-	)
-}
-
-func SetDisableDialKeepAlive() Action {
-	return cli.Pipeline(
-		&cli.Prototype{
-			Name:     "disable-dial-keep-alive",
-			HelpText: "Disable dialer keep-alive probes",
-			Category: dnsOptions,
-			Value:    new(bool),
-		},
-		cli.At(cli.ActionTiming, WithDisableDialKeepAlive(true)),
-		tagged,
-	)
-}
-
 func SetStrictErrorsDNS() Action {
 	return cli.Pipeline(
 		&cli.Prototype{
@@ -437,46 +389,6 @@ func SetStrictErrorsDNS() Action {
 			Value:    new(bool),
 		},
 		cli.At(cli.ActionTiming, WithStrictErrorsDNS(true)),
-		tagged,
-	)
-}
-
-func SetBindAddress(v ...string) Action {
-	return cli.Pipeline(
-		&cli.Prototype{
-			Name:      "bind-address",
-			UsageText: "HOSTNAME|IP",
-			HelpText:  "Bind client TCP/IP connections to ADDRESS on the local machine",
-			Category:  networkOptions,
-		},
-		bind.Action(WithBindAddress, bind.Exact(v...)),
-		tagged,
-	)
-}
-
-func SetInterface(v ...string) Action {
-	return cli.Pipeline(
-		&cli.Prototype{
-			Name:       "interface",
-			HelpText:   "Use network {INTERFACE} by name or address to connect",
-			Category:   networkOptions,
-			Completion: completeInterfaces(),
-		},
-		bind.Action(WithInterface, bind.Exact(v...)),
-		tagged,
-	)
-}
-
-func ListInterfaces() Action {
-	return cli.Pipeline(
-		&cli.Prototype{
-			Name:     "list-interfaces",
-			Value:    cli.Bool(),
-			Options:  cli.Exits,
-			HelpText: "List network interfaces and then exit",
-			Category: networkOptions,
-		},
-		listInterfaces(),
 		tagged,
 	)
 }
@@ -610,28 +522,6 @@ func SetWriteErr(w ...Expr) Action {
 
 func setHTTPHeaderStatic(name, value string) Action {
 	return cli.At(cli.ActionTiming, withRequestHeader(name, value))
-}
-
-func listInterfaces() Action {
-	return cli.At(cli.ActionTiming, cli.ActionOf(func(_ *cli.Context) error {
-		eths, _ := net.Interfaces()
-		for _, s := range eths {
-			addrs, err := s.Addrs()
-			if err != nil {
-				fmt.Printf("%s\t%v\n", s.Name, err)
-				continue
-			}
-			fmt.Print(s.Name)
-			for i, a := range addrs {
-				if i > 0 {
-					fmt.Println()
-				}
-				fmt.Printf("\t%s\t%s", a.Network(), a.String())
-			}
-			fmt.Println()
-		}
-		return nil
-	}))
 }
 
 func completeInterfaces() cli.CompletionFunc {

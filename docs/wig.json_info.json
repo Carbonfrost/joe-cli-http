@@ -204,19 +204,6 @@
             }
         },
         {
-            "name": "dial-timeout",
-            "helpText": "maximum amount of time a dial will wait for a connect to complete",
-            "category": "Request options",
-            "data": {
-                "ID": "DialTimeout",
-                "Source": "github.com/Carbonfrost/joe-cli-http/httpclient"
-            },
-            "value": {
-                "type": "duration",
-                "string": "0s"
-            }
-        },
-        {
             "name": "include",
             "aliases": [
                 "i"
@@ -341,71 +328,6 @@
             }
         },
         {
-            "name": "dial-keep-alive",
-            "helpText": "Specifies the interval between keep-alive probes for an active network connection.",
-            "category": "DNS options",
-            "data": {
-                "ID": "DialKeepAlive",
-                "Source": "github.com/Carbonfrost/joe-cli-http/httpclient"
-            },
-            "value": {
-                "type": "duration",
-                "string": "0s"
-            }
-        },
-        {
-            "name": "disable-dial-keep-alive",
-            "helpText": "Disable dialer keep-alive probes",
-            "category": "DNS options",
-            "data": {
-                "ID": "DisableDialKeepAlive",
-                "Source": "github.com/Carbonfrost/joe-cli-http/httpclient"
-            },
-            "value": {
-                "type": "bool",
-                "string": "false"
-            }
-        },
-        {
-            "name": "bind-address",
-            "helpText": "Bind client TCP/IP connections to ADDRESS on the local machine",
-            "category": "Network interface options",
-            "usageText": "HOSTNAME|IP",
-            "data": {
-                "ID": "BindAddress",
-                "Source": "github.com/Carbonfrost/joe-cli-http/httpclient"
-            },
-            "value": {
-                "type": "string"
-            }
-        },
-        {
-            "name": "interface",
-            "helpText": "Use network {INTERFACE} by name or address to connect",
-            "category": "Network interface options",
-            "data": {
-                "ID": "Interface",
-                "Source": "github.com/Carbonfrost/joe-cli-http/httpclient"
-            },
-            "value": {
-                "type": "string"
-            }
-        },
-        {
-            "name": "list-interfaces",
-            "helpText": "List network interfaces and then exit",
-            "category": "Network interface options",
-            "options": "EXITS",
-            "data": {
-                "ID": "ListInterfaces",
-                "Source": "github.com/Carbonfrost/joe-cli-http/httpclient"
-            },
-            "value": {
-                "type": "bool",
-                "string": "false"
-            }
-        },
-        {
             "name": "verbose",
             "aliases": [
                 "v"
@@ -427,6 +349,40 @@
                 "HTTP_CLIENT_TRACE_LEVEL"
             ],
             "helpText": "Set which client operations are traced",
+            "valueHelpText": [
+                {
+                    "value": "debug, verbose, on, off",
+                    "helpText": "Activate built-in trace level"
+                },
+                {
+                    "value": "connections",
+                    "helpText": "Trace network connections"
+                },
+                {
+                    "value": "requestHeaders, requestBody",
+                    "helpText": "Print request headers and body"
+                },
+                {
+                    "value": "responseHeaders",
+                    "helpText": "Print response headers"
+                },
+                {
+                    "value": "dns",
+                    "helpText": "Report name resolution activity"
+                },
+                {
+                    "value": "tls",
+                    "helpText": "Print information about certs and TLS"
+                },
+                {
+                    "value": "http1xx, responseStatus",
+                    "helpText": "Print HTTP status codes"
+                },
+                {
+                    "value": "redirects",
+                    "helpText": "Track each request redirect"
+                }
+            ],
             "category": "Tracing and debugging options",
             "usageText": "LEVEL",
             "data": {
@@ -550,6 +506,20 @@
         {
             "name": "auth",
             "helpText": "Sets the authorization provider for the endpoint",
+            "valueHelpText": [
+                {
+                    "value": "basic",
+                    "helpText": "Use basic auth"
+                },
+                {
+                    "value": "bearer",
+                    "helpText": "Use bearer token auth"
+                },
+                {
+                    "value": "none",
+                    "helpText": "Disable authentication"
+                }
+            ],
             "category": "Request options",
             "usageText": "\u003cprovider\u003e[,options...]",
             "options": "IMPLIED_ACTION",
@@ -828,6 +798,118 @@
             }
         },
         {
+            "name": "dial-timeout",
+            "helpText": "Maximum amount of time a dial will wait for a connect to complete",
+            "category": "DNS options",
+            "data": {
+                "ContextKey": "net_dialer_services",
+                "ID": "DialTimeout",
+                "Source": "github.com/Carbonfrost/joe-cli-http/net/dialer"
+            },
+            "value": {
+                "type": "duration",
+                "string": "0s"
+            }
+        },
+        {
+            "name": "dial-keep-alive",
+            "helpText": "Specifies the interval between keep-alive probes for an active network connection.",
+            "category": "DNS options",
+            "data": {
+                "ContextKey": "net_dialer_services",
+                "ID": "DialKeepAlive",
+                "Source": "github.com/Carbonfrost/joe-cli-http/net/dialer"
+            },
+            "value": {
+                "type": "duration",
+                "string": "0s"
+            }
+        },
+        {
+            "name": "disable-dial-keep-alive",
+            "helpText": "Disable dialer keep-alive probes",
+            "category": "DNS options",
+            "data": {
+                "ContextKey": "net_dialer_services",
+                "ID": "DisableDialKeepAlive",
+                "Source": "github.com/Carbonfrost/joe-cli-http/net/dialer"
+            },
+            "value": {
+                "type": "bool",
+                "string": "false"
+            }
+        },
+        {
+            "name": "bind-address",
+            "helpText": "Bind client TCP/IP connections to ADDRESS on the local machine",
+            "category": "Network interface options",
+            "usageText": "HOSTNAME|IP",
+            "data": {
+                "ContextKey": "net_dialer_services",
+                "ID": "BindAddress",
+                "Source": "github.com/Carbonfrost/joe-cli-http/net/dialer"
+            },
+            "value": {
+                "type": "string"
+            }
+        },
+        {
+            "name": "interface",
+            "helpText": "Use network {INTERFACE} by name or address to connect",
+            "category": "Network interface options",
+            "data": {
+                "ContextKey": "net_dialer_services",
+                "ID": "Interface",
+                "Source": "github.com/Carbonfrost/joe-cli-http/net/dialer"
+            },
+            "value": {
+                "type": "string"
+            }
+        },
+        {
+            "name": "list-interfaces",
+            "helpText": "List network interfaces and then exit",
+            "category": "Network interface options",
+            "options": "EXITS",
+            "data": {
+                "ContextKey": "net_dialer_services",
+                "ID": "ListInterfaces",
+                "Source": "github.com/Carbonfrost/joe-cli-http/net/dialer"
+            },
+            "value": {
+                "type": "bool",
+                "string": "false"
+            }
+        },
+        {
+            "name": "dial-fallback-delay",
+            "helpText": "Enable {DURATION} delay before RFC 6555 fast fallback between IPv4/v6 addresses",
+            "category": "DNS options",
+            "data": {
+                "ContextKey": "net_dialer_services",
+                "ID": "DialFallbackDelay",
+                "Source": "github.com/Carbonfrost/joe-cli-http/net/dialer"
+            },
+            "value": {
+                "type": "duration",
+                "string": "0s"
+            }
+        },
+        {
+            "name": "disable-dial-fallback",
+            "helpText": "Always connect to the resolved primary address without RFC 6555 fast fallback between IPv4/v6",
+            "category": "DNS options",
+            "data": {
+                "ContextKey": "net_dialer_services",
+                "ID": "DisableDialFallback",
+                "Source": "github.com/Carbonfrost/joe-cli-http/net/dialer"
+            },
+            "value": {
+                "type": "bool",
+                "string": "false"
+            }
+        },
+        {
             "name": "color",
             "helpText": "Controls whether terminal color and styles are used",
             "data": {
@@ -916,6 +998,9 @@
         },
         {
             "name": "auth-arg",
+            "dependsOn": [
+                "auth"
+            ],
             "helpText": "Sets an argument for auth",
             "category": "Request options",
             "data": {
@@ -942,5 +1027,5 @@
     ],
     "helpText": "Provides access to the Go HTTP client with some cURL compatibility",
     "version": "(devel)",
-    "buildDate": "2026-10-18T14:17:19.247475891-07:00"
+    "buildDate": "2026-11-07T19:46:29.617691-08:00"
 }

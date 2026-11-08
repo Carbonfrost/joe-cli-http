@@ -16,7 +16,6 @@ import (
 )
 
 type ClientAttributes struct {
-	Dialer                 *net.Dialer
 	DNSDialer              *net.Dialer
 	BaseURL                string
 	Secure                 bool
@@ -43,7 +42,6 @@ type RequestAttributes struct {
 
 func Attributes(c *Client) *ClientAttributes {
 	return &ClientAttributes{
-		Dialer:      c.Dialer(),
 		DNSDialer:   c.DNSDialer(),
 		BodyContent: c.BodyContent,
 		BodyContentString: func() string {

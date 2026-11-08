@@ -23,12 +23,8 @@ const (
 	IDAuth
 	IDBaseURL
 	IDBasicAuth
-	IDBindAddress
 	IDBody
 	IDBodyContent
-	IDDialKeepAlive
-	IDDialTimeout
-	IDDisableDialKeepAlive
 	IDDNSInterface
 	IDDownload
 	IDFailFast
@@ -37,12 +33,10 @@ const (
 	IDHeader
 	IDIncludeResponseHeaders
 	IDIntegrity
-	IDInterface
 	IDJSON
 	IDJSONContent
 	IDListAuthenticators
 	IDListIntegrityAlgorithms
-	IDListInterfaces
 	IDMethod
 	IDNoOutput
 	IDOutputFile

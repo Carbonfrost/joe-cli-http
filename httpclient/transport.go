@@ -54,9 +54,15 @@ func (c *Client) setTransportFactory(fn func(context.Context) (http.RoundTripper
 	return nil
 }
 
-func (c *Client) defaultTransportFactory(_ context.Context) (http.RoundTripper, error) {
+func (c *Client) defaultTransportFactory(ctx context.Context) (http.RoundTripper, error) {
 	defaultTransport := http.DefaultTransport.(*http.Transport).Clone()
-	defaultTransport.DialContext = c.dialer.DialContext
+	d, err := c.NewDialer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if d != nil {
+		defaultTransport.DialContext = d.DialContext
+	}
 	defaultTransport.Proxy = http.ProxyFromEnvironment
 	return defaultTransport, nil
 }

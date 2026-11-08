@@ -15,12 +15,12 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
-	"time"
 
 	"github.com/Carbonfrost/joe-cli"
 	"github.com/Carbonfrost/joe-cli-http/httpclient/expr"
 	"github.com/Carbonfrost/joe-cli-http/internal/build"
 	"github.com/Carbonfrost/joe-cli-http/internal/pattern"
+	"github.com/Carbonfrost/joe-cli-http/net/dialer"
 	"github.com/Carbonfrost/joe-cli-http/tls"
 	joetls "github.com/Carbonfrost/joe-cli-http/tls"
 	"github.com/Carbonfrost/joe-cli-http/uritemplates"
@@ -90,8 +90,10 @@ type Client struct {
 
 	tls               cacheable[*gotls.Config]
 	interfaceResolver cacheable[InterfaceResolver]
-	dialer            *net.Dialer
+	dialer            cacheable[*dialer.Dialer]
 	dnsDialer         *net.Dialer
+	preferGoDNS       bool
+	strictErrorsDNS   bool
 	auth              cacheable[Authenticator]
 
 	request    cacheable[*http.Request]
@@ -162,6 +164,7 @@ var (
 		WithDefaultAuthenticatorFactory(),
 		WithUserAgent(defaultUserAgent()),
 		WithDefaultInterfaceResolver(),
+		WithDefaultDialerFactory(),
 		WithDefaultTransportFactory(),
 		WithDefaultDownloaderFactory(),
 	}
@@ -187,11 +190,6 @@ func New(options ...Option) *Client {
 	h := &Client{
 		dnsDialer:   &net.Dialer{},
 		queryString: url.Values{},
-	}
-	h.dialer = &net.Dialer{
-		Resolver: &net.Resolver{
-			Dial: h.dnsDialer.DialContext,
-		},
 	}
 
 	h.Apply(append(impliedOptions, options...)...)
@@ -227,6 +225,7 @@ func WithDefaultAction() Option {
 			PromptForCredentials(),
 			joetls.New(),
 			WithDefaultTLSConfigFactory(),
+			dialer.New(),
 		)
 		return nil
 	})
@@ -324,6 +323,31 @@ func WithTLSConfigFactory(fn func(context.Context) (*gotls.Config, error)) Optio
 func WithDefaultTLSConfigFactory() Option {
 	return WithTLSConfigFactory(func(ctx context.Context) (*gotls.Config, error) {
 		return tls.FromContext(ctx).Config, nil
+	})
+}
+
+// WithDialer sets the dialer to use directly, bypassing the default factory
+func WithDialer(d *dialer.Dialer) Option {
+	return withAdapter((*Client).setDialer, d)
+}
+
+// WithDialerFactory provides a factory for obtaining the dialer
+func WithDialerFactory(fn func(context.Context) (*dialer.Dialer, error)) Option {
+	return withAdapter((*Client).setDialerFactory, fn)
+}
+
+// WithDefaultDialerFactory provides the default factory, which provides the
+// dialer from the context, and the middleware that applies the DNS options of
+// the client to the resolver of the dialer.  If there is no dialer in the
+// context, the transport uses its default dialer.  This option is applied
+// automatically by New.
+func WithDefaultDialerFactory() Option {
+	return optionFunc(func(c *Client) error {
+		c.dialer.SetFactory(func(ctx context.Context) (*dialer.Dialer, error) {
+			return dialer.FromContext(ctx), nil
+		})
+		c.dialer.AddMiddleware(c.setupDNSDialer)
+		return nil
 	})
 }
 
@@ -480,34 +504,6 @@ func WithPreferGoDialer(v bool) Option {
 // errors instead of partial results
 func WithStrictErrorsDNS(v bool) Option {
 	return withAdapter((*Client).setStrictErrorsDNS, v)
-}
-
-// WithDisableDialKeepAlive disables dialer keep-alive probes
-func WithDisableDialKeepAlive(v bool) Option {
-	return withAdapter((*Client).setDisableDialKeepAlive, v)
-}
-
-// WithDialKeepAlive sets the interval between keep-alive probes for an
-// active network connection
-func WithDialKeepAlive(v time.Duration) Option {
-	return withAdapter((*Client).setDialKeepAlive, v)
-}
-
-// WithDialTimeout sets the maximum amount of time a dial waits for a
-// connect to complete
-func WithDialTimeout(v time.Duration) Option {
-	return withAdapter((*Client).setDialTimeout, v)
-}
-
-// WithBindAddress binds client TCP/IP connections to the given address on
-// the local machine
-func WithBindAddress(v string) Option {
-	return withAdapter((*Client).setBindAddress, v)
-}
-
-// WithInterface uses the network interface, named by name or address, to connect
-func WithInterface(v string) Option {
-	return withAdapter((*Client).setInterface, v)
 }
 
 // WithDNSInterface uses the network interface, named by name or address, for
@@ -745,8 +741,10 @@ func (c *Client) applyAuth(r *http.Request) error {
 	return auth.Authenticate(r, c.UserInfo)
 }
 
-func (c *Client) Dialer() *net.Dialer {
-	return c.dialer
+// NewDialer creates (or returns the cached) dialer for the client.  This is
+// nil if no dialer is available from the context or from WithDialer.
+func (c *Client) NewDialer(ctx context.Context) (*dialer.Dialer, error) {
+	return c.dialer.New(ctx)
 }
 
 func (c *Client) DNSDialer() *net.Dialer {
@@ -846,6 +844,16 @@ func (c *Client) setTLSConfigFactory(fn func(context.Context) (*gotls.Config, er
 	return nil
 }
 
+func (c *Client) setDialer(d *dialer.Dialer) error {
+	c.dialer.SetDiscrete(d)
+	return nil
+}
+
+func (c *Client) setDialerFactory(fn func(context.Context) (*dialer.Dialer, error)) error {
+	c.dialer.SetFactory(fn)
+	return nil
+}
+
 func (c *Client) setInterfaceResolver(r InterfaceResolver) error {
 	c.interfaceResolver.SetDiscrete(r)
 	return nil
@@ -918,20 +926,33 @@ func (c *Client) setIntegrity(i Integrity) error {
 }
 
 func (c *Client) setPreferGoDialer(v bool) error {
-	c.Dialer().Resolver.PreferGo = v
+	c.preferGoDNS = v
 	return nil
 }
 
 func (c *Client) setStrictErrorsDNS(v bool) error {
-	c.Dialer().Resolver.StrictErrors = v
+	c.strictErrorsDNS = v
 	return nil
 }
 
-func (c *Client) setDisableDialKeepAlive(v bool) error {
-	if v {
-		c.Dialer().KeepAlive = time.Duration(-1)
+func (c *Client) setupDNSDialer(_ context.Context, d *dialer.Dialer) *dialer.Dialer {
+	if d != nil {
+		d.Apply(dialer.WithResolverMiddleware(c.setupResolver))
 	}
-	return nil
+	return d
+}
+
+func (c *Client) setupResolver(_ context.Context, r *net.Resolver) *net.Resolver {
+	if c.preferGoDNS {
+		r.PreferGo = true
+	}
+	if c.strictErrorsDNS {
+		r.StrictErrors = true
+	}
+	if c.dnsDialer.LocalAddr != nil {
+		r.Dial = c.dnsDialer.DialContext
+	}
+	return r
 }
 
 func (c *Client) addHeader(n *HeaderValue) error {
@@ -951,24 +972,6 @@ func (c *Client) ensureHeader() http.Header {
 	return c.header
 }
 
-func (c *Client) setBindAddress(value string) error {
-	addr, err := net.ResolveTCPAddr("tcp", value)
-	if err != nil {
-		return err
-	}
-	c.Dialer().LocalAddr = addr
-	return nil
-}
-
-func (c *Client) setInterface(value string) error {
-	addr, err := c.resolveInterface(value)
-	if err != nil {
-		return err
-	}
-	c.Dialer().LocalAddr = addr
-	return nil
-}
-
 func (c *Client) setDNSInterface(value string) error {
 	if value == "" {
 		return nil
@@ -978,16 +981,6 @@ func (c *Client) setDNSInterface(value string) error {
 		return err
 	}
 	c.DNSDialer().LocalAddr = addr
-	return nil
-}
-
-func (c *Client) setDialTimeout(v time.Duration) error {
-	c.Dialer().Timeout = v
-	return nil
-}
-
-func (c *Client) setDialKeepAlive(v time.Duration) error {
-	c.Dialer().KeepAlive = v
 	return nil
 }
 
