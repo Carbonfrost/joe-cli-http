@@ -45,18 +45,16 @@ func MatchesID[T comparable](ctx context.Context, id T) bool {
 }
 
 func lookupData(target any, key string) (any, bool) {
-	data, ok := target.(interface {
-		LookupData(any) (any, bool)
-	})
+	data, ok := target.(hasLookupData)
 	if !ok {
 		return nil, false
 	}
 	return data.LookupData(key)
 }
 
-// IdFlag creates a flag which uses the given action and carries the
+// IDFlag creates a flag which uses the given action and carries the
 // identity annotation id.
-func IdFlag[T any](id T, uses cli.Action) *cli.Flag {
+func IDFlag[T any](id T, uses cli.Action) *cli.Flag {
 	return &cli.Flag{
 		Uses: cli.Pipeline(uses, IDAnnotation(id)),
 	}

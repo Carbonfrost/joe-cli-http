@@ -17,6 +17,7 @@ import (
 // ID identifies each of the flags and args registered by FlagsAndArgs
 type ID int
 
+// Various identifiers for flags and args registered by the package
 const (
 	IDDialTimeout ID = iota
 	IDDialKeepAlive
@@ -27,10 +28,6 @@ const (
 	IDDialFallbackDelay
 	IDDisableDialFallback
 )
-
-func idAnnotation(id ID) Action {
-	return pattern.IDAnnotation(id)
-}
 
 // LookupID gets the identity of a flag or arg registered by FlagsAndArgs, if
 // present.  target can be any value which exposes annotation data, such as
@@ -57,7 +54,7 @@ func LookupContextKey(target any) (contextKey any, ok bool) {
 }
 
 func idFlag(id ID, uses Action) *cli.Flag {
-	return pattern.IdFlag(id, uses)
+	return pattern.IDFlag(id, uses)
 }
 
 // Matches determines if the context matches the ID

@@ -19,7 +19,7 @@ import (
 type Expr string
 
 func (e Expr) Compile() *expander.Pattern {
-	return expander.CompilePattern(string(e), "%(", ")")
+	return expander.Compile(string(e), expander.WithDelimiters("%(", ")"))
 }
 
 func (e *Expr) UnmarshalText(b []byte) error {

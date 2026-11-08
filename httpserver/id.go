@@ -37,10 +37,6 @@ const (
 	IDWriteTimeout
 )
 
-func idAnnotation(id ID) Action {
-	return pattern.IDAnnotation(id)
-}
-
 // LookupID gets the identity of a flag or arg registered by FlagsAndArgs, if
 // present.
 func LookupID(target any) (ID, bool) {
@@ -63,7 +59,7 @@ func (i *ID) UnmarshalText(data []byte) error {
 }
 
 func idFlag(id ID, uses Action) *cli.Flag {
-	return pattern.IdFlag(id, uses)
+	return pattern.IDFlag(id, uses)
 }
 
 var (

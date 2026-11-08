@@ -89,7 +89,7 @@ func (i *ID) UnmarshalText(data []byte) error {
 }
 
 func idFlag(id ID, uses Action) *cli.Flag {
-	return pattern.IdFlag(id, uses)
+	return pattern.IDFlag(id, uses)
 }
 
 var (
