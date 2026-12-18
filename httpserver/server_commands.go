@@ -409,12 +409,20 @@ func execContext(c context.Context, fn func() error, ready func(context.Context)
 
 	select {
 	case <-time.After(allowStartupTime):
-		go ready(c)
 	case err := <-errors:
 		return serverFailed(err)
 	}
 
+	// The ready funcs use c, which must not be torn down (when this action
+	// returns) while they are still running
+	readyDone := make(chan struct{})
+	go func() {
+		defer close(readyDone)
+		ready(c)
+	}()
+
 	<-c.Done()
+	<-readyDone
 	return nil
 }
 
