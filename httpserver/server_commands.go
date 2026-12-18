@@ -290,7 +290,7 @@ func HandleSpec(vpath httpclient.VirtualPath, spec HandlerSpec) Action {
 		if err != nil {
 			return err
 		}
-		return FromContext(c).Handle(vpath.RequestPath, handler)
+		return FromContext(c).Handle(mountRoute(vpath.RequestPath, handler), handler)
 	})
 }
 

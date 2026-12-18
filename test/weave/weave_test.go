@@ -38,6 +38,13 @@ var _ = Describe("weave", Label("integration"), func() {
 			})
 		})
 
+		It("mounts a bare directory argument at its own path", func() {
+			h = startWeave(site)
+			DeferCleanup(h.Stop)
+
+			Expect(h.Get(filepath.ToSlash(site) + "/sub/b.txt")).To(beResponse(http.StatusOK, Equal("beta")))
+		})
+
 		DescribeTable("examples",
 			func(args func(site string) []string, path string, expected types.GomegaMatcher) {
 				h = startWeave(args(site)...)
@@ -84,7 +91,7 @@ var _ = Describe("weave", Label("integration"), func() {
 			),
 
 			Entry("redirects a route to its trailing slash form",
-				func(site string) []string { return []string{"/static/:" + site} },
+				func(site string) []string { return []string{"/static:" + site} },
 				"/static",
 				And(
 					HaveField("StatusCode", http.StatusTemporaryRedirect),
@@ -92,12 +99,23 @@ var _ = Describe("weave", Label("integration"), func() {
 				),
 			),
 
-			// Pending: The route is registered without a trailing slash, so ServeMux only matches
-			// /static exactly and every file beneath it is 404.
-			PEntry("mounts a directory on a route",
+			// A route without a trailing slash only matched exactly
+			Entry("mounts a directory on a route",
 				func(site string) []string { return []string{"/static:" + site} },
 				"/static/sub/b.txt",
 				beResponse(http.StatusOK, Equal("beta")),
+			),
+
+			Entry("mounts the file handler on a route",
+				func(site string) []string { return []string{"-H", "/files:file,directory=" + site} },
+				"/files/sub/b.txt",
+				beResponse(http.StatusOK, Equal("beta")),
+			),
+
+			Entry("handler routes still match exactly",
+				func(string) []string { return []string{"-H", "/ping:ping"} },
+				"/ping/x",
+				HaveField("StatusCode", http.StatusNotFound),
 			),
 
 			Entry("ping handler",

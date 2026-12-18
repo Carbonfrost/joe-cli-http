@@ -106,7 +106,27 @@ func newFileServerHandler(staticDir string, hideDirListing bool) http.Handler {
 	if hideDirListing {
 		result = hideListing(result)
 	}
-	return result
+	return subtreeHandler{result}
+}
+
+// subtreeHandler marks a handler that serves everything beneath the route
+// it is mounted on (such as a file server) rather than the route alone
+type subtreeHandler struct {
+	http.Handler
+}
+
+func mountHandler(route string, h http.Handler) http.Handler {
+	if _, ok := h.(subtreeHandler); ok {
+		return subtreeHandler{http.StripPrefix(strings.TrimSuffix(route, "/"), h)}
+	}
+	return http.StripPrefix(route, h)
+}
+
+func mountRoute(route string, h http.Handler) string {
+	if _, ok := h.(subtreeHandler); ok && !strings.HasSuffix(route, "/") {
+		return route + "/"
+	}
+	return route
 }
 
 func newPingHandlerWithOpts(_ any) (http.Handler, error) {

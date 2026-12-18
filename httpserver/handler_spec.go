@@ -31,7 +31,7 @@ func FileServerHandlerSpec() HandlerSpec {
 		if err != nil {
 			return nil, err
 		}
-		return http.StripPrefix(vp.RequestPath, h.(http.Handler)), err
+		return mountHandler(vp.RequestPath, h.(http.Handler)), nil
 	}
 }
 
@@ -55,6 +55,6 @@ func RegistryHandlerSpec(name string) HandlerSpec {
 		if spec, ok := h.(HandlerSpec); ok {
 			return spec(ctx, vp)
 		}
-		return http.StripPrefix(vp.RequestPath, h.(http.Handler)), err
+		return mountHandler(vp.RequestPath, h.(http.Handler)), nil
 	}
 }
