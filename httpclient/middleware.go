@@ -123,7 +123,7 @@ func setupBodyContent(c *Client) MiddlewareFunc {
 		}
 		if c.BodyContent != nil {
 			for _, k := range c.bodyForm {
-				err := c.BodyContent.Set(k.Name, k.Name)
+				err := c.BodyContent.Set(k.Name, k.Value)
 				if err != nil {
 					return err
 				}

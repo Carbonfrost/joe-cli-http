@@ -66,12 +66,22 @@ func NewStringContent(data string) *RawContent {
 }
 
 func convertContent(from Content, to ContentType) (Content, error) {
-	if to == ContentTypeRaw {
+	switch to {
+	case ContentTypeRaw:
 		if raw, ok := from.(*RawContent); ok {
 			return raw, nil
 		}
 		body, err := io.ReadAll(from.Read())
 		return NewRawContent(body), err
+
+	case ContentTypeJSON:
+		switch from := from.(type) {
+		case *JSONContent:
+			return from, nil
+		case *RawContent:
+			// Keep the raw bytes verbatim; only the content type changes
+			return &rawJSONContent{from}, nil
+		}
 	}
 	return nil, fmt.Errorf("conversion not supported %T -> %v", from, to)
 }
@@ -102,4 +112,12 @@ func (c *RawContent) SetFile(_, _ io.Reader) error {
 
 func (c *RawContent) ContentType() string {
 	return ""
+}
+
+type rawJSONContent struct {
+	*RawContent
+}
+
+func (c *rawJSONContent) ContentType() string {
+	return "application/json"
 }

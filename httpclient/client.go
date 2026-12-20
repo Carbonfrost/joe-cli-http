@@ -129,8 +129,7 @@ type option[T any] struct {
 }
 
 func (o option[_]) Execute(ctx context.Context) error {
-	o.apply(FromContext(ctx))
-	return nil
+	return o.fn(FromContext(ctx), o.val)
 }
 
 func (o option[_]) apply(c *Client) {
@@ -994,11 +993,11 @@ func (c *Client) setBodyContentType(name *ContentType) error {
 		c.BodyContent = NewContent(*name)
 
 	} else {
-		var err error
-		c.BodyContent, err = convertContent(c.BodyContent, *name)
+		converted, err := convertContent(c.BodyContent, *name)
 		if err != nil {
 			return err
 		}
+		c.BodyContent = converted
 	}
 
 	return nil

@@ -10,6 +10,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strings"
@@ -21,6 +23,7 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	"github.com/onsi/gomega/types"
 )
 
 var _ = Describe("Client", func() {
@@ -320,7 +323,91 @@ var _ = Describe("Do", func() {
 		Expect(actual[0].Header.Get("X-Request-Id")).NotTo(BeEmpty())
 		Expect(actual[1].Header.Get("X-Request-Id")).NotTo(Equal(actual[0].Header.Get("X-Request-Id")))
 	})
+
+	It("fills the body content with the name and value of fill values", func() {
+		req, body := doCapture(
+			httpclient.WithBodyContent(&httpclient.JSONContent{}),
+			httpclient.WithFillValue(&cli.NameValue{Name: "name", Value: "alice"}),
+		)
+
+		Expect(req.Header.Get("Content-Type")).To(Equal("application/json"))
+		Expect(body).To(MatchJSON(`{"name":"alice"}`))
+	})
+
+	DescribeTable("form body content from fill values",
+		func(content httpclient.Content, contentType types.GomegaMatcher, expected func(*http.Request, string)) {
+			req, body := doCapture(
+				httpclient.WithBodyContent(content),
+				httpclient.WithFillValue(&cli.NameValue{Name: "name", Value: "alice"}),
+				httpclient.WithFillValue(&cli.NameValue{Name: "role", Value: "a&b"}),
+			)
+
+			Expect(req.Header.Get("Content-Type")).To(contentType)
+			expected(req, body)
+		},
+		Entry("form defaults to URL-encoded",
+			&httpclient.FormDataContent{},
+			Equal("application/x-www-form-urlencoded"),
+			func(_ *http.Request, body string) {
+				Expect(body).To(Equal("name=alice&role=a%26b"))
+			},
+		),
+		Entry("URL-encoded",
+			&httpclient.URLEncodedFormDataContent{},
+			Equal("application/x-www-form-urlencoded"),
+			func(_ *http.Request, body string) {
+				Expect(body).To(Equal("name=alice&role=a%26b"))
+			},
+		),
+		Entry("multipart",
+			&httpclient.MultipartFormDataContent{},
+			HavePrefix("multipart/form-data; boundary="),
+			func(req *http.Request, body string) {
+				_, params, err := mime.ParseMediaType(req.Header.Get("Content-Type"))
+				Expect(err).NotTo(HaveOccurred())
+
+				form, err := multipart.NewReader(strings.NewReader(body), params["boundary"]).ReadForm(1 << 20)
+				Expect(err).NotTo(HaveOccurred())
+				Expect(form.Value).To(Equal(map[string][]string{
+					"name": {"alice"},
+					"role": {"a&b"},
+				}))
+			},
+		),
+	)
 })
+
+func doCapture(opts ...httpclient.Option) (*http.Request, string) {
+	GinkgoHelper()
+
+	var (
+		req  *http.Request
+		body []byte
+	)
+	u, _ := url.Parse("https://example.com/")
+	client := httpclient.New(append([]httpclient.Option{
+		httpclient.WithTransport(httpclient.RoundTripperFunc(func(r *http.Request) *http.Response {
+			req = r
+			if r.Body != nil {
+				body, _ = io.ReadAll(r.Body)
+			}
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(strings.NewReader("")),
+			}
+		})),
+		httpclient.WithURL(u),
+	}, opts...)...)
+	app := &cli.App{
+		Uses:   client,
+		Action: httpclient.FetchAndPrint(),
+		Stdout: io.Discard,
+	}
+
+	Expect(app.RunContext(context.Background(), "_")).To(Succeed())
+	Expect(req).NotTo(BeNil(), "no request reached the transport")
+	return req, string(body)
+}
 
 func newRequest(c *httpclient.Client) *http.Request {
 	r, err := c.NewRequest(context.Background())
