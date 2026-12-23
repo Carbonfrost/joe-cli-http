@@ -7,7 +7,7 @@ module github.com/Carbonfrost/joe-cli-http
 go 1.27.3
 
 require (
-	github.com/Carbonfrost/joe-cli v0.25.0
+	github.com/Carbonfrost/joe-cli v0.26.0
 	github.com/gorilla/websocket v1.5.3
 	github.com/onsi/ginkgo/v2 v2.39.1
 	github.com/onsi/gomega v1.47.1
@@ -47,10 +47,10 @@ require (
 	github.com/quasilyte/gogrep v0.5.0 // indirect
 	github.com/quasilyte/regex/syntax v0.0.0-20210819130434-b3f0c404a727 // indirect
 	github.com/quasilyte/stdinfo v0.0.0-20220114132959-f7386bf02567 // indirect
-	github.com/revive-lint/dots v1.1.0 // indirect
-	github.com/spf13/afero v1.15.0 // indirect
+	github.com/revive-lint/dots v1.1.1 // indirect
+	github.com/spf13/afero v1.16.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/exp/typeparams v0.0.0-20261014143641-f0251eb4aa3e // indirect
+	golang.org/x/exp/typeparams v0.0.0-20261211212107-2c960c75c82f // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
