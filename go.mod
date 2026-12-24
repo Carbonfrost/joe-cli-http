@@ -10,7 +10,7 @@ require (
 	github.com/Carbonfrost/joe-cli v0.25.0
 	github.com/gorilla/websocket v1.5.3
 	github.com/onsi/ginkgo/v2 v2.39.1
-	github.com/onsi/gomega v1.47.1
+	github.com/onsi/gomega v1.47.2
 )
 
 require (
