@@ -8,14 +8,14 @@ func _() {
 	// An "invalid array index" compiler error signifies that the constant values have changed.
 	// Re-run the stringer command to generate them again.
 	var x [1]struct{}
-	_ = x[IDDialTimeout-0]
-	_ = x[IDDialKeepAlive-1]
-	_ = x[IDDisableDialKeepAlive-2]
-	_ = x[IDBindAddress-3]
-	_ = x[IDInterface-4]
-	_ = x[IDListInterfaces-5]
-	_ = x[IDDialFallbackDelay-6]
-	_ = x[IDDisableDialFallback-7]
+	_ = x[IDDialTimeout-1]
+	_ = x[IDDialKeepAlive-2]
+	_ = x[IDDisableDialKeepAlive-3]
+	_ = x[IDBindAddress-4]
+	_ = x[IDInterface-5]
+	_ = x[IDListInterfaces-6]
+	_ = x[IDDialFallbackDelay-7]
+	_ = x[IDDisableDialFallback-8]
 }
 
 const _ID_name = "DialTimeoutDialKeepAliveDisableDialKeepAliveBindAddressInterfaceListInterfacesDialFallbackDelayDisableDialFallback"
@@ -23,9 +23,9 @@ const _ID_name = "DialTimeoutDialKeepAliveDisableDialKeepAliveBindAddressInterfa
 var _ID_index = [...]uint8{0, 11, 24, 44, 55, 64, 78, 95, 114}
 
 func (i ID) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_ID_index)-1 {
+	if i < 1 || i > 8 {
 		return "ID(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 1
 	return _ID_name[_ID_index[idx]:_ID_index[idx+1]]
 }

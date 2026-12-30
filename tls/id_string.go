@@ -34,9 +34,9 @@ const _ID_name = "CACertFileCACertPathCiphersClientCertFileCurvesInsecureKeyLogF
 var _ID_index = [...]uint8{0, 10, 20, 27, 41, 47, 65, 83, 90, 101, 111, 121, 127, 137, 141, 146, 153, 160, 167, 174}
 
 func (i ID) String() string {
-	idx := int(i) - 1
-	if i < 1 || idx >= len(_ID_index)-1 {
+	if i < 1 || i > 19 {
 		return "ID(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 1
 	return _ID_name[_ID_index[idx]:_ID_index[idx+1]]
 }

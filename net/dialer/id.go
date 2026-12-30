@@ -19,7 +19,8 @@ type ID int
 
 // Various identifiers for flags and args registered by the package
 const (
-	IDDialTimeout ID = iota
+	_ ID = iota
+	IDDialTimeout
 	IDDialKeepAlive
 	IDDisableDialKeepAlive
 	IDBindAddress

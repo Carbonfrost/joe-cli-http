@@ -50,9 +50,9 @@ const _ID_name = "AuthBaseURLBasicAuthBodyBodyContentDNSInterfaceDownloadFailFas
 var _ID_index = [...]uint16{0, 4, 11, 20, 24, 35, 47, 55, 63, 72, 87, 93, 115, 124, 128, 139, 157, 180, 186, 194, 204, 213, 221, 232, 241, 256, 271, 281, 295, 310, 318, 322, 331, 338, 346, 354}
 
 func (i ID) String() string {
-	idx := int(i) - 1
-	if i < 1 || idx >= len(_ID_index)-1 {
+	if i < 1 || i > 35 {
 		return "ID(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 1
 	return _ID_name[_ID_index[idx]:_ID_index[idx+1]]
 }

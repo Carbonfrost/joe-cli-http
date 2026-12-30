@@ -19,9 +19,9 @@ const _ID_name = "PartialExpandTemplateURITemplateVarURITemplateVars"
 var _ID_index = [...]uint8{0, 13, 21, 35, 50}
 
 func (i ID) String() string {
-	idx := int(i) - 1
-	if i < 1 || idx >= len(_ID_index)-1 {
+	if i < 1 || i > 4 {
 		return "ID(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 1
 	return _ID_name[_ID_index[idx]:_ID_index[idx+1]]
 }

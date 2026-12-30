@@ -32,9 +32,9 @@ const _ID_name = "BinaryCloseTimeoutCompressionHandshakeTimeoutHeaderInputMessag
 var _ID_index = [...]uint8{0, 6, 18, 29, 45, 51, 56, 63, 74, 80, 94, 103, 114, 125, 133, 140, 155, 167}
 
 func (i ID) String() string {
-	idx := int(i) - 1
-	if i < 1 || idx >= len(_ID_index)-1 {
+	if i < 1 || i > 17 {
 		return "ID(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 1
 	return _ID_name[_ID_index[idx]:_ID_index[idx+1]]
 }

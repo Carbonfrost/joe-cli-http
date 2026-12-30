@@ -64,7 +64,7 @@ func IDFlag[T any](id T, uses cli.Action) *cli.Flag {
 func Unmarshal[T ~int, Index uint8 | uint16](id *T, data []byte, names string, index []Index) error {
 	for i := 0; i < len(index)-1; i++ {
 		if names[index[i]:index[i+1]] == string(data) {
-			*id = T(i)
+			*id = T(i + 1)
 			return nil
 		}
 	}

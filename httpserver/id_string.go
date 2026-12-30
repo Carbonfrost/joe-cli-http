@@ -30,9 +30,9 @@ const _ID_name = "AccessLogAddrHideDirectoryListingsHostnameIdleTimeoutMaxHeader
 var _ID_index = [...]uint8{0, 9, 13, 34, 42, 53, 67, 80, 84, 101, 112, 124, 139, 150, 160, 172}
 
 func (i ID) String() string {
-	idx := int(i) - 1
-	if i < 1 || idx >= len(_ID_index)-1 {
+	if i < 1 || i > 15 {
 		return "ID(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 1
 	return _ID_name[_ID_index[idx]:_ID_index[idx+1]]
 }
